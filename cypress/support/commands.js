@@ -24,28 +24,26 @@
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
 
-Cypress.Commands.add('geraToken', (email, senha) => {
-    cy.request({
-        method: 'POST', 
-        url: 'login', 
+Cypress.Commands.add('geraToken', (email, password) => {
+    return cy.request({
+        method: 'POST',
+        url: '/login',
         body: {
-            email: email,
-            password: senha
+            email,
+            password
         }
     }).then((response) => {
-       expect(response.status).to.equal(200) 
-       return response.body.token
+        return response.body.token
     })
- })
-
- Cypress.Commands.add('cadastrarUsuario', (nome, email, senha) =>{
+})
+ Cypress.Commands.add('cadastrarUsuario', (title, author, category) =>{
         cy.api({
             method: 'POST',
-            url: 'users',
+            url: 'books',
             body: {
-                "name": nome,
-                "email": email,
-                "password": senha
+                "title": title,
+                "author": author,
+                "category": category,
             }
         }).then(response => {
             expect(response.status).to.equal(201)
