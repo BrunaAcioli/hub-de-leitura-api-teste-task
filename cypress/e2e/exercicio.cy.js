@@ -21,7 +21,7 @@ describe('Testes da Funcionalidade Catálogo de Livros', () => {
         limit: 10,
         search: 'Tolkien'
       }
-    }).should((response) => {
+    }).then((response) => {
       expect(response.status).to.equal(200)
       expect(response.body.books).to.be.an('array')
     })
@@ -34,7 +34,7 @@ describe('Testes da Funcionalidade Catálogo de Livros', () => {
       headers: {
         Authorization: token
       }
-    }).should((response) => {
+    }).then((response) => {
       expect(response.status).to.equal(200)
 
       const book = response.body.book || response.body
@@ -60,44 +60,62 @@ describe('Testes da Funcionalidade Catálogo de Livros', () => {
         total_copies: 4,
         available_copies: 4
       }
-    }).should((response) => {
+    }).then((response) => {
       expect(response.status).to.equal(201)
       expect(response.body.message).to.equal('Livro criado com sucesso.')
     })
+  })
 
-// Objetivo: Garantir que dados inválidos são rejeitados ao adicionar um livro
-// Validar mensagens de erro apropriadas para dados faltantes ou incorretos
-     it.only('POST - Deve rejeitar livro com dados inválidos', () => {
-  cy.api({
-    method: 'POST',
-    url: 'books',
-    headers: {
-      Authorization: token
-    },
-    failOnStatusCode: false,
-    body: {
-      author: 'Aluísio Azevedo',
-      category: 'Literatura Brasileira',
-      total_copies: 4,
-      available_copies: 4
-    }
-  }).should((response) => {
-    expect(response.status).to.equal(400)
-    expect(response.body).to.have.property('message')
+  it('POST - Deve rejeitar livro com dados inválidos', () => {
+    cy.api({
+      method: 'POST',
+      url: 'books',
+      headers: {
+        Authorization: token
+      },
+      failOnStatusCode: false,
+      body: {
+        category: 'Literatura Brasileira',
+        total_copies: 4,
+        available_copies: 4
+      }
+    }).then((response) => {
+      expect(response.status).to.equal(400)
+      expect(response.body.message).to.equal('"title" is required')
+      expect(response.body.field).to.equal('title')
+    })
+  })
+
+  it('DELETE - Deve deletar um livro previamente cadastrado', () => {
+    cy.api({
+      method: 'POST',
+      url: 'books',
+      headers: {
+        Authorization: token
+      },
+      body: {
+        title: `Livro para deletar ${Date.now()}`,
+        author: 'Autor Teste',
+        category: 'Teste',
+        total_copies: 2,
+        available_copies: 2
+      }
+    }).then((createResponse) => {
+      expect(createResponse.status).to.equal(201)
+      expect(createResponse.body.book).to.have.property('id')
+
+      const bookId = createResponse.body.book.id
+
+      cy.api({
+        method: 'DELETE',
+        url: `books/${bookId}`,
+        headers: {
+          Authorization: token
+        }
+      }).then((deleteResponse) => {
+        expect(deleteResponse.status).to.equal(200)
+        expect(deleteResponse.body.message).to.equal('Livro deletado com sucesso.')
+      })
+    })
   })
 })
-});
-
-// Objetivo: Validar que um livro pode ser atualizado com sucesso
-// Verificar que apenas admin pode atualizar livros (validação de permissão)
-it('PUT - Deve atualizar um livro previamente cadastrado', () => {
-     //TODO: 
-});
-
-// Objetivo: Validar que um livro pode ser removido do catálogo
-// Verificar que apenas admin pode deletar livros (validação de permissão)
-it('DELETE - Deve deletar um livro previamente cadastrado', () => {
-     //TODO: 
-});
-     })
-
